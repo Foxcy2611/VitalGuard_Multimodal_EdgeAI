@@ -1,0 +1,30 @@
+# Build & SDK artifacts
+build/
+**/build/
+sdkconfig
+sdkconfig.old
+*.rknn
+*.tflite
+*.onnx
+*.pt
+*.pth
+
+# Tools (giữ lại README.md / .gitkeep, bỏ qua các bộ SDK & venv nặng)
+Tools/.venv-rknn/*
+!Tools/.venv-rknn/.gitkeep
+Tools/rknn_model_zoo/*
+!Tools/rknn_model_zoo/.gitkeep
+Tools/rknn-toolkit2-v1.6.0/*
+!Tools/rknn-toolkit2-v1.6.0/.gitkeep
+
+# Python & Datasets
+.venv/
+__pycache__/
+*.pyc
+kws_training/data/
+kws_training/runs/
+
+# Qt & IDE
+CMakeLists.txt.user*
+.vscode/*
+!.vscode/settings.json

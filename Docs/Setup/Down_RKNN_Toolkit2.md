@@ -1,0 +1,99 @@
+# RKNN-Toolkit2 — Ghi chú cài đặt (LuckFox RV1106)
+
+> LuckFox đang có **RKNN Runtime 1.6.0**, ưu tiên **RKNN-Toolkit2 1.6.0** để giảm rủi ro lệch phiên bản.  
+> **Các lệnh cài đặt dưới đây chạy trên Ubuntu**, không chạy qua SSH vào LuckFox.
+
+## 1. Tạo môi trường RKNN riêng
+
+Ubuntu 22.04 mặc định dùng `python3` bản **3.10 (`cp310`)** — bộ `RKNN-Toolkit2 1.6.0` hỗ trợ chính thức cả `cp310` lẫn `cp311` nên dùng thẳng `python3` hệ thống để tránh lỗi thiếu `python3.11`.
+
+```bash
+cd ~/Dev_Workspace/VitalGuard_Multimodal_EdgeAI/Tools
+
+# Tạo 1 venv lấy tên là .venv-rknn
+python3 -m venv .venv-rknn
+
+source .venv-rknn/bin/activate
+
+python -m pip install --upgrade pip --no-cache-dir
+```
+
+> Nếu báo thiếu module `venv`, chạy `sudo apt update && sudo apt install -y python3-venv` rồi tạo lại. Môi trường TensorFlow/Keras hay PyTorch dùng để train model vẫn giữ tách biệt bên ngoài venv này.
+
+Bật / tắt nhanh môi trường tại thư mục `Tools/`:
+
+```bash
+# Bật
+source ~/Dev_Workspace/VitalGuard_Multimodal_EdgeAI/Tools/.venv-rknn/bin/activate
+
+# Tắt
+deactivate
+```
+
+## 2. Lấy bộ RKNN-Toolkit2 1.6.0 (bỏ `.git` tránh repo lồng nhau)
+
+```bash
+cd ~/Dev_Workspace/VitalGuard_Multimodal_EdgeAI/Tools
+
+git clone --depth 1 -b v1.6.0 \
+  https://github.com/rockchip-linux/rknn-toolkit2.git \
+  rknn-toolkit2-v1.6.0
+
+# Xóa thư mục .git con để tránh xung đột với repo chính VitalGuard
+rm -rf rknn-toolkit2-v1.6.0/.git
+```
+
+## 3. Cài dependency tối giản (bỏ `torch` và `tensorflow`)
+
+```bash
+cd ~/Dev_Workspace/VitalGuard_Multimodal_EdgeAI/Tools
+
+PY_TAG=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
+
+REQ="rknn-toolkit2-v1.6.0/rknn-toolkit2/packages/requirements_${PY_TAG}-1.6.0.txt"
+
+grep -vE '^(torch|tensorflow)==' "$REQ" > /tmp/rknn-requirements.txt
+
+python -m pip install --no-cache-dir -r /tmp/rknn-requirements.txt
+```
+
+Vì chỉ dùng venv này để chuyển đổi `ONNX -> RKNN` (việc train làm ở môi trường riêng), tạm loại bỏ `torch` và `tensorflow` giúp tiết kiệm vài GB ổ cứng. Nếu lúc convert báo thiếu gói phụ nào thì cài bổ sung theo lỗi thực tế.
+
+## 4. Cài RKNN-Toolkit2 từ file `.whl`
+
+```bash
+cd ~/Dev_Workspace/VitalGuard_Multimodal_EdgeAI/Tools
+
+PY_TAG=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
+
+WHL=$(find rknn-toolkit2-v1.6.0/rknn-toolkit2/packages -name "*${PY_TAG}*linux_x86_64.whl" | head -n 1)
+
+echo "Đang cài file: $WHL"
+
+python -m pip install --no-cache-dir --no-deps "$WHL"
+```
+
+> Cờ `--no-deps` ngăn `pip` tự tải lại PyTorch/TensorFlow; tự động lọc đúng kiến trúc `linux_x86_64` trên PC.
+
+## 5. Kiểm tra import RKNN
+
+```bash
+python -m pip show rknn-toolkit2
+
+python -c 'from rknn.api import RKNN; print("RKNN 1.6.0 OK")'
+```
+
+Khi đã in ra `RKNN 1.6.0 OK` là xong.
+
+## 6. Dùng lại & Dọn dẹp dung lượng
+
+```bash
+# Lần sau chỉ cần kích hoạt lại:
+source ~/Dev_Workspace/VitalGuard_Multimodal_EdgeAI/Tools/.venv-rknn/bin/activate
+
+# Khi làm xong:
+deactivate
+
+# Xóa cache pip nếu cần giải phóng bộ nhớ:
+pip cache purge
+```
