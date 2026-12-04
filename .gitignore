@@ -3,11 +3,6 @@ build/
 **/build/
 sdkconfig
 sdkconfig.old
-*.rknn
-*.tflite
-*.onnx
-*.pt
-*.pth
 
 # Tools (giữ lại README.md / .gitkeep, bỏ qua các bộ SDK & venv nặng)
 Tools/.venv-rknn/*
@@ -28,3 +23,19 @@ kws_training/runs/
 CMakeLists.txt.user*
 .vscode/*
 !.vscode/settings.json
+
+
+# Dữ liệu video thô và tensor trích xuất (giữ lại 2 thư mục rỗng Fall/ và Normal/)
+Fall_Detection_Training/Data/Raw_Videos/*
+!Fall_Detection_Training/Data/Raw_Videos/Fall/
+!Fall_Detection_Training/Data/Raw_Videos/Normal/
+Fall_Detection_Training/Data/Raw_Videos/Fall/*
+Fall_Detection_Training/Data/Raw_Videos/Normal/*
+!Fall_Detection_Training/Data/Raw_Videos/Fall/.gitkeep
+!Fall_Detection_Training/Data/Raw_Videos/Normal/.gitkeep
+Fall_Detection_Training/Data/Processed/*.npy
+
+# Bỏ qua weights gốc tải từ mạng, checkpoint nháp và log TensorBoard
+Fall_Detection_Training/Models/yolov8n-pose.pt
+Fall_Detection_Training/Runs/last_checkpoint.pt
+Fall_Detection_Training/Runs/tensorboard/

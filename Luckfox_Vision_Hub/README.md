@@ -1,0 +1,1 @@
+Folder này chứa code C++ chạy thực tế trên Luckfox (NHận 2 file .rknn)

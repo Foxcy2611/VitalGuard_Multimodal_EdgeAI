@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🫀 VitalGuard_Multimodal_EdgeAI_PoseLSTM_KWS_ECG
+# VitalGuard_Multimodal_EdgeAI_PoseLSTM_KWS_ECG
 
 **Hệ thống AIoT đa phương thức tự trị tại biên: mạng Pose-LSTM phát hiện té ngã, nhận diện âm thanh khẩn cấp (KWS) và giám sát điện tâm đồ (ECG) thời gian thực, giám sát qua Qt 6 QML Console**
 

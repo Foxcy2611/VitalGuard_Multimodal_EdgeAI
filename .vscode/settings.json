@@ -1,3 +1,14 @@
 {
-    "cmake.sourceDirectory": "/home/chien/Dev_Workspace/VitalGuard_Multimodal_EdgeAI/Luckfox_Vision_Hub"
+    "cmake.sourceDirectory": "/home/chien/Dev_Workspace/VitalGuard_Multimodal_EdgeAI/Luckfox_Vision_Hub",
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}"
+    ],
+    "terminal.integrated.env.linux": {
+        "PYTHONPATH": "${workspaceFolder}"
+    },
+    "code-runner.runInTerminal": true,
+    "code-runner.executorMap": {
+        "python": "PYTHONPATH=/home/chien/Dev_Workspace/VitalGuard_Multimodal_EdgeAI /home/chien/.venv-py311/bin/python -u" 
+    }
 }
