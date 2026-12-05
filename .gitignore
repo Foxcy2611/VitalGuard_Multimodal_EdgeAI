@@ -11,6 +11,12 @@ Tools/rknn_model_zoo/*
 !Tools/rknn_model_zoo/.gitkeep
 Tools/rknn-toolkit2-v1.6.0/*
 !Tools/rknn-toolkit2-v1.6.0/.gitkeep
+Tools/arm-rockchip830-linux-uclibcgnueabihf/*
+!Tools/arm-rockchip830-linux-uclibcgnueabihf/.gitkeep
+Tools/opencv-mobile/*
+!Tools/opencv-mobile/.gitkeep
+Tools/toolchains/*
+!Tools/toolchains/.gitkeep
 
 # Python & Datasets
 .venv/

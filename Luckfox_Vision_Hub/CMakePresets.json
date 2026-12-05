@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "arm-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "${sourceDir}/../Tools/toolchains/luckfox-rv1106.cmake",
+      "cacheVariables": {
+        "TOOLS_DIR": "${sourceDir}/../Tools"
+      }
+    },
+    {
+      "name": "arm-release",
+      "displayName": "Luckfox RV1106 Release (Ninja)",
+      "inherits": "arm-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "arm-debug",
+      "displayName": "Luckfox RV1106 Debug (Ninja)",
+      "inherits": "arm-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "arm-release",
+      "configurePreset": "arm-release"
+    },
+    {
+      "name": "arm-debug",
+      "configurePreset": "arm-debug"
+    }
+  ]
+}
