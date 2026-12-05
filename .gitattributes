@@ -1,0 +1,5 @@
+*.qml linguist-language=QML
+*.rknn linguist-generated=true linguist-detectable=false
+*.onnx linguist-generated=true linguist-detectable=false
+*.pt linguist-generated=true linguist-detectable=false
+build/** linguist-generated=true
