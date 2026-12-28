@@ -1,7 +1,26 @@
-# RKNN-Toolkit2 — Ghi chú cài đặt (LuckFox RV1106)
+# Chuẩn bị Công cụ Chuyển đổi RKNN-Toolkit2 (Luckfox Pico Max — RV1106)
 
-> LuckFox đang có **RKNN Runtime 1.6.0**, ưu tiên **RKNN-Toolkit2 1.6.0** để giảm rủi ro lệch phiên bản.  
-> **Các lệnh cài đặt dưới đây chạy trên Ubuntu**, không chạy qua SSH vào LuckFox.
+Tài liệu này hướng dẫn thiết lập 2 thành phần cần thiết trong `Tools/` để chuyển đổi và lượng tử hóa mô hình `ONNX -> RKNN` (INT8) chạy trên NPU của Luckfox Pico Max (RV1106):
+
+- **`.venv-rknn/`** — môi trường ảo Python tách biệt riêng cho việc convert model từ `.onnx` sang `.rknn` phù hợp cho Luckfox 
+- **`rknn-toolkit2-v1.6.0/`** — bộ công cụ RKNN-Toolkit2 bản 1.6.0 lấy từ GitHub (`rockchip-linux/rknn-toolkit2`), chứa danh sách thư viện phụ thuộc (`requirements_*.txt`) và gói cài đặt `.whl` khớp với **RKNN Runtime 1.6.0** đang chạy trên bo mạch Luckfox để hỗ trợ `venv-rknn` convert model.
+
+Sau khi làm xong các bước bên dưới, các thành phần phục vụ chuyển đổi model RKNN trong `Tools/` sẽ có cấu trúc:
+
+```text
+Tools/
+├── .venv-rknn/                      # [python3 -m venv] Môi trường ảo Python cho RKNN
+└── rknn-toolkit2-v1.6.0/            # [git clone -b v1.6.0] Đã xóa .git con
+    └── rknn-toolkit2/
+        └── packages/
+            ├── requirements_cp310-1.6.0.txt
+            └── rknn_toolkit2-1.6.0*.whl
+```
+
+> **Lưu ý:**
+> - **Toàn bộ các lệnh dưới đây chạy trên máy Ubuntu x86_64**, không chạy qua SSH vào Luckfox.
+> - **Phiên bản ưu tiên:** Luckfox đang dùng **RKNN Runtime 1.6.0**, nên giữ đúng **RKNN-Toolkit2 1.6.0** để tránh lỗi lệch phiên bản khi nạp model trên bo mạch.
+> - **Git:** Cả `.venv-rknn/` và `rknn-toolkit2-v1.6.0/` đều nằm trong `.gitignore` để tránh đẩy file nặng và môi trường ảo lên kho lưu trữ.
 
 ## 1. Tạo môi trường RKNN riêng
 

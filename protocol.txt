@@ -1,0 +1,2 @@
+- Trình duyệt WEB bị khóa bảo mật, JS không được phép mở kết nối TCP thô đến port 1883 của MQTT
+=> Nếu muốn ném json từ mqtt client lên UI thì phải cần Web Sockets theo mô hình MQTT-over-WebSockets

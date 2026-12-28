@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F2C3F">
+  <title>VitalGuard | Trạm giám sát</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body data-theme="light" data-role="viewer">
+  <a class="skip-link" href="#mainContent">Bỏ qua điều hướng</a>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-vision" viewBox="0 0 24 24"><path d="M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-vitals" viewBox="0 0 24 24"><path d="M2 12h5l2.5-6 4 12 2.5-6H22"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M4 8a9 9 0 1 1-1 6M4 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.5 2.5 2 .9 2.2-1.3 2.8 2.8-1.3 2.2.9 2L23 11v3l-2.5.5-.9 2 1.3 2.2-2.8 2.8-2.2-1.3-2 .9L14 23h-4l-.5-2.5-2-.9-2.2 1.3-2.8-2.8 1.3-2.2-.9-2L1 14v-3l2.5-.5.9-2L3.1 6.3l2.8-2.8 2.2 1.3 2-.9L10 2Z"/></symbol>
+    <symbol id="icon-patient" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.3 3.2-6 8-6s7.5 1.7 8 6"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 7h.01"/></symbol>
+  </svg>
+  <div id="loginDialog" class="login-backdrop" hidden>
+    <section class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-describedby="loginIntro">
+      <div class="login-head"><div><span class="login-kicker">VitalGuard · Kênh quản trị</span><h2 id="loginTitle">Đăng nhập Admin</h2><p id="loginIntro">Mở công cụ theo dõi và xử lý cảnh báo trên máy trạm.</p></div><button id="closeLogin" class="icon-button" type="button" aria-label="Đóng đăng nhập">×</button></div>
+      <form id="loginForm"><label for="loginUsername">Tên đăng nhập</label><input id="loginUsername" name="username" type="text" autocomplete="username" required><label for="loginPassword">Mật khẩu</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required><label class="remember-row"><input id="rememberSession" type="checkbox"> Ghi nhớ trên máy này</label><p id="loginError" class="login-error" role="alert" hidden></p><button class="login-submit" type="submit">Đăng nhập Nhân viên trực</button></form>
+      <div class="demo-credentials"><span>Tài khoản demo ngoại tuyến</span><code>admin / vitalguard2026</code></div>
+      <p class="login-footnote">Chế độ xem dành cho người nhà vẫn mở khi đóng hộp này.</p>
+    </section>
+  </div>
+  <div id="appShell" class="app-shell">
+    <aside class="rail" aria-label="Điều hướng chính">
+      <a class="brand" href="#tong-quan" aria-label="VitalGuard, về Tổng quan"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M54 256h100l42-90 65 182 49-110 35 18h113" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><circle cx="423" cy="256" r="18" fill="currentColor"/></svg></span><span class="brand-name">VitalGuard</span></a>
+      <nav class="nav-list" aria-label="Các phân hệ">
+        <a href="#tong-quan" class="nav-item is-active" data-page="tong-quan" aria-label="Tổng quan" title="Tổng quan" aria-current="page"><span class="nav-glyph" aria-hidden="true"><svg><use href="#icon-overview"/></svg></span><span>Tổng quan</span></a>
+        <a href="#thi-giac" class="nav-item" data-page="thi-giac" data-role="admin" aria-label="Thị giác AI" title="Thị giác AI"><span class="nav-glyph" aria-hidden="true"><svg><use href="#icon-vision"/></svg></span><span>Thị giác AI</span></a>
+        <a href="#am-thanh" class="nav-item" data-page="am-thanh" data-role="admin" aria-label="Âm thanh và Sinh hiệu" title="Âm thanh và Sinh hiệu"><span class="nav-glyph" aria-hidden="true"><svg><use href="#icon-vitals"/></svg></span><span>Âm thanh &amp; Sinh hiệu</span></a>
+        <a href="#lich-su" class="nav-item" data-page="lich-su" data-role="admin" aria-label="Lịch sử và Replay" title="Lịch sử và Replay"><span class="nav-glyph" aria-hidden="true"><svg><use href="#icon-history"/></svg></span><span id="historyNavLabel">Lịch sử &amp; Replay</span></a>
+        <a href="#cau-hinh" class="nav-item" data-page="cau-hinh" data-role="admin" aria-label="Cấu hình" title="Cấu hình"><span class="nav-glyph" aria-hidden="true"><svg><use href="#icon-settings"/></svg></span><span>Cấu hình</span></a>
+        <a href="#benh-nhan" class="nav-item" data-page="benh-nhan" data-role="admin" aria-label="Bệnh nhân" title="Bệnh nhân"><span class="nav-glyph" aria-hidden="true"><svg><use href="#icon-patient"/></svg></span><span>Bệnh nhân</span></a>
+        <a href="#tac-gia" class="nav-item" data-page="tac-gia" data-role="admin" aria-label="Tác giả" title="Tác giả"><span class="nav-glyph" aria-hidden="true"><svg><use href="#icon-info"/></svg></span><span>Tác giả</span></a>
+      </nav>
+      <div class="rail-foot"><span class="rail-dot"></span><span>Trạm nội bộ<br><small>Demo ngoại tuyến</small></span></div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="title-block"><span class="eyebrow">VitalGuard / Trạm giám sát</span><h1 id="pageTitle">Tổng quan lâm sàng</h1></div>
+        <div class="topbar-right">
+          <span id="sourceBadge" class="demo-label" data-source="simulated"><span class="live-dot"></span><strong id="sourceLabel">DỮ LIỆU GIẢ LẬP</strong></span>
+          <span id="clock" class="clock telemetry" aria-label="Giờ hệ thống">--:--:--</span>
+          <span id="roleBadge" class="role-badge">Người nhà · Chỉ xem</span>
+          <button id="adminLoginButton" class="header-action" type="button">Đăng nhập Admin</button>
+          <button id="logoutButton" class="header-action" type="button" hidden>Đăng xuất</button>
+          <button id="themeToggle" class="icon-button" type="button" aria-label="Chuyển sang giao diện tối" title="Đổi giao diện"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.1A8 8 0 0 1 9.9 4 8 8 0 1 0 20 14.1Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        </div>
+      </header>
+
+      <div class="system-strip" aria-label="Trạng thái hai thiết bị và kênh dữ liệu">
+        <div class="strip-item"><span class="status-dot ok"></span><span>S3_Gateway · AD8232 250 Hz · INMP441 · Piezo/LED · MQTT :1883</span><strong>Giả lập</strong></div>
+        <div class="strip-item"><span class="status-dot ok"></span><span>Luckfox_Edge_Hub · RV1106G3 · CivetWeb · SQLite WAL</span><strong>Giả lập</strong></div>
+        <div class="strip-item strip-connection"><span class="status-dot muted"></span><span id="wsChannelText">WebSocket /ws/viewer</span><strong id="wsStatus">Chưa kết nối</strong></div>
+        <div class="strip-item"><span id="visionStripDot" class="status-dot ok"></span><span>Heartbeat thị giác · chu kỳ 3 giây</span><strong id="visionHeartbeatStrip">Đang mô phỏng</strong></div>
+      </div>
+
+      <main id="mainContent" tabindex="-1">
+        <section id="overviewPage" class="overview-page page-view" hidden aria-label="Tổng quan lâm sàng">
+          <div class="zone left-zone">
+            <section class="panel patient-panel">
+              <div class="panel-heading"><h2>Giường theo dõi</h2><span class="tiny-tag">Trạm A</span></div>
+              <div class="patient-identity"><span id="patientAvatar" class="patient-avatar" aria-hidden="true">—</span><div><strong id="overviewPatientName">Chưa tiếp nhận</strong><small id="overviewPatientInfo">Chọn bệnh nhân để theo dõi</small></div></div>
+              <div class="patient-meta"><span>Mã BN <strong id="overviewPatientId">—</strong></span><button id="quickPatientButton" class="text-button" type="button">Tiếp nhận / Xem hồ sơ</button></div>
+            </section>
+
+            <section class="panel vitals-panel">
+              <div class="panel-heading"><h2>Sinh hiệu</h2><span class="section-caption">ECG một đạo trình</span></div>
+              <div class="primary-vital"><div><span class="metric-label">Nhịp tim</span><div class="metric-number telemetry"><span id="heartRate">76</span><small>BPM</small></div></div><div class="vital-pulse" aria-hidden="true"><svg viewBox="0 0 78 36"><path d="M0 19h20l5-10 7 20 6-12h40"/></svg></div></div>
+              <div class="vital-grid"><div><span class="metric-label">Nguy cơ té ngã</span><strong class="telemetry"><span id="vitalFallRisk">8</span><small>%</small></strong><span class="metric-note">Pose-LSTM</span></div><div><span class="metric-label">Âm thanh KWS</span><strong class="vital-word" id="vitalKws">Âm nền</strong><span class="metric-note">INMP441</span></div></div>
+              <div class="lead-status"><span class="status-dot ok" id="leadDot"></span><span>Điện cực ECG</span><strong id="leadText">LO+ / LO− ổn định</strong></div>
+            </section>
+
+            <section class="panel sensor-panel">
+              <div class="panel-heading"><h2>Luồng cảm biến</h2><span class="section-caption">Tại thiết bị biên</span></div>
+              <div class="sensor-row"><span>Pose-LSTM</span><strong id="poseState">Đang theo dõi</strong></div>
+              <div class="sensor-row"><span>KWS</span><strong id="kwsState">Âm nền</strong></div>
+              <div class="sensor-row"><span>Tư thế (posture_ctx)</span><strong id="postureCtx">nằm</strong></div>
+              <div class="sensor-row"><span>Reverse Gating</span><strong id="reverseGating">Không áp dụng</strong></div>
+              <div class="sensor-row"><span>SQI Gate</span><strong id="sqiGate">GOOD</strong></div>
+              <div class="sensor-row"><span>Heartbeat thị giác</span><strong id="visionStatus">Đang nhận</strong></div>
+            </section>
+          </div>
+
+          <div class="zone center-zone">
+            <section class="panel pose-panel">
+              <div class="panel-heading"><div><h2>Phân tích tư thế</h2><p>Chỉ hiển thị 17 khớp COCO · Không có hình ảnh camera</p></div><span class="tiny-tag neutral">Luckfox NPU</span></div>
+              <div class="pose-stage"><canvas id="poseCanvas" role="img" aria-label="Khung xương COCO-17 mô phỏng, không có video"></canvas><div class="stage-corner top-left">Camera 01<br><strong>Chỉ tọa độ khớp</strong></div><div class="stage-corner bottom-right">17/17 khớp<br><strong id="poseFps">27.4 FPS</strong></div><div id="privacyCover" class="privacy-cover" hidden><strong id="privacyCoverTitle">Chế độ riêng tư đang bật</strong><span id="privacyCoverText">Đã tạm dừng hiển thị tọa độ khung xương</span></div></div>
+              <div class="pose-footer"><div><span>Xác suất té ngã</span><strong class="telemetry" id="fallProbability">8.0%</strong></div><div class="prob-track" role="progressbar" aria-label="Xác suất té ngã" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" id="fallBar"><span id="fallFill"></span></div><button id="replayShortcut" class="text-button" type="button">Xem 20 frame replay <span aria-hidden="true">›</span></button></div>
+            </section>
+
+            <section class="panel ecg-panel">
+              <div class="panel-heading"><div><h2>Điện tâm đồ trực tiếp</h2><p>ECG mô phỏng · 250 mẫu/giây · quét 60 FPS</p></div><span class="ecg-lead">Đạo trình I</span></div>
+              <div class="ecg-stage"><canvas id="ecgCanvas" role="img" aria-label="Dạng sóng ECG mô phỏng một đạo trình"></canvas><div class="ecg-calibration">1 mV<br>25 mm/s</div></div>
+              <div class="ecg-footer"><span id="ecgSignalLabel"><span class="status-dot ok"></span> Tín hiệu ổn định</span><span>250 Hz <span class="divider"></span> 1 đạo trình</span></div>
+              <p class="ecg-disclaimer">AD8232 Lead I chỉ hỗ trợ sàng lọc rối loạn nhịp và biến cố nhịp tim cấp, không dùng để chẩn đoán nhồi máu cơ tim hay bệnh lý đoạn ST–T.</p>
+            </section>
+
+            <section class="panel poincare-panel"><div class="panel-heading"><div><h2>Phân bố nhịp RR</h2><p>Poincaré · RR[n+1] so với RR[n]</p></div><span id="rhythmLabel" class="tiny-tag neutral">Nhịp đều</span></div><div class="poincare-stage"><canvas id="poincareCanvas" role="img" aria-label="Biểu đồ Poincaré khoảng RR tính bằng mili giây"></canvas></div></section>
+          </div>
+
+          <div class="zone right-zone">
+            <section class="panel alert-panel" id="alertPanel">
+              <div class="panel-heading"><h2>Cảnh báo khẩn cấp</h2><span id="alertCount" class="alert-count">0 mới</span></div>
+              <div class="alert-summary"><span class="alert-symbol" aria-hidden="true">!</span><div><strong id="alertTitle">Không có cảnh báo</strong><p id="alertDescription">Các luồng theo dõi đang ổn định.</p></div></div>
+              <div class="alert-actions"><button id="ackButton" class="primary-button" type="button" disabled>ACK cảnh báo</button><span id="ackHint">Chưa có sự cố cần xác nhận</span></div>
+            </section>
+
+            <section class="panel fsm-panel"><div class="panel-heading"><h2>Trạng thái FSM</h2><span class="tiny-tag" id="fsmBadge">S0 · Bình thường</span></div><ol class="fsm-steps" id="fsmSteps"><li data-step="0"><b>S0</b><span>Bình thường</span></li><li data-step="1"><b>S1</b><span>Tiền cảnh báo</span></li><li data-step="2"><b>S2</b><span>Cảnh báo</span></li><li data-step="3"><b>S3</b><span>Grace</span></li><li data-step="4"><b>S4</b><span>Khẩn cấp</span></li></ol><div class="fsm-current"><span>Giai đoạn hiện tại</span><strong id="fsmCurrent">S0 · Giám sát bình thường</strong><small id="graceTimer" class="telemetry">—</small></div></section>
+
+            <section class="panel control-panel"><div class="panel-heading"><h2>Điều khiển demo</h2><span class="section-caption">Chỉ tác động dữ liệu giả lập</span></div><div class="control-grid"><div><label class="field-label" for="scenarioSelect">Kịch bản cảm biến</label><select id="scenarioSelect"><option value="normal">Bình thường</option><option value="fall">Té ngã</option><option value="distress">KWS: Cầu cứu</option><option value="multimodal">Té ngã + KWS</option><option value="lead-off">Tuột điện cực</option><option value="noisy">ECG nhiễu</option><option value="vision-loss">Mất heartbeat thị giác</option><option value="exercise">Đi lại, nhịp tim tăng</option></select></div><div><label class="field-label" for="injectionSelect">MIT-BIH Demo Injection</label><select id="injectionSelect"><option value="normal">Bình thường</option><option value="afib">AFib</option><option value="pvc">PVC</option><option value="vtvf">VT/VF</option><option value="asystole">Asystole RR &gt; 3 s</option></select></div></div><label class="privacy-control" for="privacyToggle"><span><strong>PRIVACY</strong><small>Chỉ ẩn khung xương; KWS và ECG tiếp tục</small></span><span class="switch"><input id="privacyToggle" type="checkbox" role="switch"><span class="switch-track"></span></span></label></section>
+
+            <section class="panel log-panel"><div class="panel-heading"><h2>Nhật ký gần đây</h2><button id="historyShortcut" class="text-button" type="button">Xem tất cả</button></div><ol id="eventLog" class="event-log" aria-label="Nhật ký sự kiện mô phỏng"></ol></section>
+          </div>
+        </section>
+
+        <section id="viewerPage" class="viewer-page page-view" aria-label="Tổng quan dành cho người nhà">
+          <div class="viewer-intro"><span class="eyebrow">Trạm theo dõi tại phòng</span><h2>Thông tin cho người nhà</h2><p>Thông tin dễ đọc về tình trạng hiện tại. Nhân viên trực có thể giải thích thêm khi bạn cần.</p></div>
+          <div class="viewer-grid">
+            <div class="viewer-row-primary">
+              <article id="viewerStatusCard" class="viewer-card viewer-status-card">
+                <h3 class="viewer-label">Tình trạng hiện tại</h3>
+                <span id="viewerStatusBadge" class="viewer-status-badge" role="status" aria-live="polite" aria-atomic="true">S0 · Ổn định</span>
+                <strong id="viewerStatusTitle">Đang theo dõi ổn định</strong>
+                <p id="viewerStatusDescription">Chưa ghi nhận cảnh báo đang hoạt động.</p>
+                <span class="viewer-update-chip"><span class="viewer-update-dot" aria-hidden="true"></span><span id="viewerBpmSummary">Cập nhật mỗi giây · Dữ liệu giả lập</span></span>
+              </article>
+              <article class="viewer-card viewer-bpm-card">
+                <h3 class="viewer-label">Nhịp tim hiện tại</h3>
+                <div class="viewer-bpm telemetry"><span id="viewerBpm">76</span><small>BPM</small></div>
+                <div id="viewerBpmRange" class="viewer-range" role="img" aria-label="Nhịp tim 76 BPM, trong khoảng tham khảo bình thường">
+                  <div class="viewer-range-track" aria-hidden="true"><span class="viewer-range-slow"></span><span class="viewer-range-normal"></span><span class="viewer-range-fast"></span><span id="viewerBpmMarker" class="viewer-range-marker" style="left:36%"></span></div>
+                  <div class="viewer-range-labels" aria-hidden="true"><span>Chậm</span><span>Bình thường</span><span>Nhanh</span></div>
+                </div>
+                <p id="viewerBpmRangeLabel">Trong khoảng tham khảo 60–100 BPM.</p>
+              </article>
+            </div>
+            <div class="viewer-row-secondary">
+              <article class="viewer-card viewer-protection-card">
+                <h3 class="viewer-label">Tư thế &amp; Lớp bảo vệ 24/7</h3>
+                <strong id="viewerPosture" class="viewer-posture">Đang nằm nghỉ</strong>
+                <p id="viewerPrivacyNote" class="viewer-privacy-note" hidden>Chế độ riêng tư — tạm ẩn cảm biến hình ảnh, vẫn theo dõi nhịp tim &amp; âm thanh.</p>
+                <ul class="viewer-protection-list" aria-label="Các lớp theo dõi"><li><span class="viewer-protection-dot" aria-hidden="true"></span>Nhịp tim <small id="viewerHeartState">Đang theo dõi</small></li><li><span class="viewer-protection-dot" aria-hidden="true"></span>Âm thanh <small>Đang theo dõi</small></li><li id="viewerMotionItem"><span class="viewer-protection-dot" aria-hidden="true"></span>Chuyển động <small id="viewerMotionState">Đang theo dõi</small></li></ul>
+              </article>
+              <article class="viewer-card viewer-notices-card">
+                <h3 class="viewer-label">Thông báo gần đây</h3>
+                <ol id="viewerNoticeList" class="viewer-notice-list" aria-label="Thông báo dễ hiểu cho người nhà"><li>Chưa có thông báo cần chú ý.</li></ol>
+              </article>
+              <article class="viewer-card viewer-guide-card">
+                <h3 class="viewer-label">Hướng dẫn nhanh</h3>
+                <ul class="viewer-guide-list"><li>Khi trạng thái chuyển vàng hoặc đỏ, hãy báo nhân viên trực tại trạm.</li><li>Giữ nguyên các cảm biến đang gắn; không tự tháo dây.</li><li>Nếu cần biết thêm về tình trạng người bệnh, hãy hỏi điều dưỡng phụ trách.</li></ul>
+              </article>
+            </div>
+          </div>
+          <div class="viewer-bottom"><div class="viewer-legend" aria-label="Ý nghĩa màu trạng thái"><span><i class="viewer-legend-dot stable" aria-hidden="true"></i>Xanh: Ổn định</span><span><i class="viewer-legend-dot caution" aria-hidden="true"></i>Vàng: Đang kiểm tra</span><span><i class="viewer-legend-dot emergency" aria-hidden="true"></i>Đỏ: Nhân viên đang xử lý khẩn cấp</span></div><p>Hệ thống hỗ trợ theo dõi và cảnh báo sớm, không thay thế chẩn đoán của bác sĩ.</p></div>
+        </section>
+
+        <section id="detailPage" class="detail-page page-view" hidden aria-live="polite">
+          <div class="detail-header"><div><span id="detailKicker" class="eyebrow">Phân hệ VitalGuard</span><h2 id="detailTitle"></h2><p id="detailIntro"></p></div><span class="demo-label">DỮ LIỆU GIẢ LẬP</span></div>
+          <div id="detailContent" class="detail-content"></div>
+        </section>
+      </main>
+      <div id="emergencyDialog" class="dialog-backdrop" hidden>
+        <section class="emergency-dialog" role="dialog" aria-modal="true" aria-labelledby="emergencyTitle" aria-describedby="emergencyDescription">
+          <div class="dialog-head"><div><span class="dialog-kicker">S4 · CẢNH BÁO KHẨN CẤP · GIẢ LẬP</span><h2 id="emergencyTitle">Phát hiện sự cố</h2><p id="emergencyDescription">Kiểm tra tình trạng bệnh nhân tại giường.</p></div><button id="closeEmergency" class="icon-button" type="button" aria-label="Đóng hộp cảnh báo">×</button></div>
+          <div class="dialog-body"><div><div class="dialog-replay"><canvas id="emergencyReplayCanvas" role="img" aria-label="Replay 20 frame tọa độ COCO-17"></canvas><div id="emergencyPrivacyCover" class="privacy-cover" hidden><strong id="emergencyReplayCoverTitle">PRIVACY đang bật</strong><span id="emergencyReplayCoverText">Tọa độ khung xương đã được ẩn</span></div></div><div class="replay-controls"><button id="emergencyPlay" class="secondary-button" type="button">Phát replay</button><input id="emergencyRange" type="range" min="0" max="19" value="0" aria-label="Chọn frame cảnh báo"><strong id="emergencyCounter">01 / 20</strong></div></div><div class="dialog-side"><div class="dialog-facts"><span id="emergencyPatient">Chưa có bệnh nhân</span><strong id="emergencyCondition">S4 · Báo động</strong><small id="emergencyTime">—</small></div><label for="emergencyNote">Ghi chú điều dưỡng</label><textarea id="emergencyNote" rows="4" placeholder="Diễn biến tại giường, thao tác đã thực hiện..."></textarea><p>Ghi chú được lưu trên máy trạm cùng hồ sơ bệnh nhân khi ACK.</p></div></div>
+          <div class="dialog-actions"><button id="emergencyAck" class="emergency-ack" type="button">ACK cảnh báo / Tắt còi</button><button id="emergencyLater" class="secondary-button" type="button">Để mở cảnh báo</button></div>
+        </section>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+  </div>
+</body>
+</html>

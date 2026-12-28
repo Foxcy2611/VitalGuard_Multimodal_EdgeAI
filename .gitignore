@@ -4,6 +4,12 @@ build/
 sdkconfig
 sdkconfig.old
 
+# AI Skill Design giao diện Frontend
+.agents/skills/frontend-design/*
+!.agents/skills/frontend-design/.gitkeep
+.agents/skills/ui-ux-pro-max/*
+!.agents/skills/ui-ux-pro-max/.gitkeep
+
 # Tools (giữ lại README.md / .gitkeep, bỏ qua các bộ SDK & venv nặng)
 Tools/.venv-rknn/*
 !Tools/.venv-rknn/.gitkeep

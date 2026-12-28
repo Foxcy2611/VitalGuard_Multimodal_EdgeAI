@@ -1,28 +1,29 @@
 <div align="center">
 
-# VitalGuard_Multimodal_EdgeAI_PoseLSTM_KWS_ECG
+# VitalGuard Multimodal EdgeAI
 
-**Hệ thống AIoT đa phương thức tự trị tại biên: mạng Pose-LSTM phát hiện té ngã, nhận diện âm thanh khẩn cấp (KWS) và giám sát điện tâm đồ (ECG) thời gian thực, giám sát qua Qt 6 QML Console**
+**Hệ thống Giám sát Bệnh nhân Đa phương thức Tự trị tại Biên (24/7 Offline-First)**
 
-*VitalGuard: Infrastructure-Independent Multimodal Edge-AI System for Spatio-Temporal Fall Detection, Acoustic Distress Recognition, and Real-Time ECG Monitoring*
+*VitalGuard: Autonomous Offline-First Multimodal Edge-AI System for Patient Monitoring*
 
 ![ESP32-S3](https://img.shields.io/badge/MCU-ESP32--S3%20N16R8-E7352C?logo=espressif&logoColor=white)
-![Luckfox](https://img.shields.io/badge/SoC-Luckfox%20Pico%20RV1106-green)
+![Luckfox](https://img.shields.io/badge/SoC-Luckfox%20RV1106G3-green)
 ![RKNN](https://img.shields.io/badge/NPU-RKNN%20INT8-blueviolet)
 ![TFLite Micro](https://img.shields.io/badge/TinyML-TFLite%20Micro%20INT8-FF6F00?logo=tensorflow&logoColor=white)
 ![ECG](https://img.shields.io/badge/sensor-AD8232%20ECG-red)
-![4G](https://img.shields.io/badge/4G-A7680C-lightgrey)
 
-![Qt 6](https://img.shields.io/badge/HMI-Qt%206-41CD52?logo=qt&logoColor=white)
-![QML](https://img.shields.io/badge/UI-QML-41CD52?logo=qt&logoColor=white)
-![C++](https://img.shields.io/badge/lang-C%2B%2B-00599C?logo=cplusplus&logoColor=white)
+![C++17](https://img.shields.io/badge/lang-C%2B%2B17-00599C?logo=cplusplus&logoColor=white)
 ![Python](https://img.shields.io/badge/lang-Python-3776AB?logo=python&logoColor=white)
-![MQTT](https://img.shields.io/badge/protocol-MQTT-660066?logo=mqtt&logoColor=white)
+![Edge Server](https://img.shields.io/badge/server-CivetWeb%20%2B%20SQLite-009688)
+![Web](https://img.shields.io/badge/UI-HTML%20%7C%20CSS%20%7C%20JS-E34F26?logo=html5&logoColor=white)
+![MQTT](https://img.shields.io/badge/protocol-MQTT%20%2B%20WebSocket-660066?logo=mqtt&logoColor=white)
+![Buildroot](https://img.shields.io/badge/OS-Buildroot%20Linux-4B5563?logo=linux&logoColor=white)
 
-![Zero-Router](https://img.shields.io/badge/network-Zero--Router%20Local%20Mesh-success)
-![Privacy](https://img.shields.io/badge/privacy-no%20video%20streaming-brightgreen)
+![Offline-First](https://img.shields.io/badge/network-Offline--First%2024%2F7-success)
+![Privacy](https://img.shields.io/badge/privacy-COCO--17%20Keypoints%20Only-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-[Tổng quan](#-tổng-quan) • [Kiến trúc](#️-kiến-trúc-tổng-quát) • [Tài liệu](#-tài-liệu-chi-tiết) • [Bắt đầu nhanh](#-bắt-đầu-nhanh) • [Lưu ý](#️-lưu-ý-quan-trọng) • [Tác giả](#-tác-giả)
+[Tổng quan](#-tổng-quan) • [Kiến trúc](#-kiến-trúc-2-hộp) • [Tính năng](#-tính-năng-chính) • [Cấu trúc](#-cấu-trúc-thư-mục) • [Lưu ý](#-lưu-ý) • [Tác giả](#-tác-giả)
 
 <br/>
 
@@ -34,110 +35,85 @@
 
 ## 📌 Tổng quan
 
-**VitalGuard** là trạm giám sát hỗ trợ và cảnh báo sớm sự cố sức khỏe, xử lý hoàn toàn tại biên (Edge-AI), dành cho trạm y tế tuyến cơ sở, phòng hồi sức quy mô nhỏ và môi trường chăm sóc người cao tuổi tại gia đình, nơi thiếu nhân lực trực liên tục.
+**VitalGuard** là hệ thống AIoT giám sát bệnh nhân liên tục 24/7 cho phòng khám nhỏ, trạm y tế hoặc buồng bệnh lưu trú - phát hiện sớm **té ngã**, **rối loạn nhịp tim cấp** và **âm thanh khẩn cấp** hoàn toàn tại biên, **không cần cắm laptop thường trực** và **không truyền/lưu video RGB thô**.
 
-**Thông điệp cốt lõi:** hợp nhất đa phương thức (hình ảnh, âm thanh, điện tâm đồ) ngay tại biên để **giảm báo động giả**, chạy **hoàn toàn không cần Internet** và **không đưa hình ảnh ra khỏi thiết bị**.
-
-Ba luồng nhận thức bổ trợ nhau: camera và microphone cho biết *có sự cố hay không*, ECG cho biết *sự cố nghiêm trọng đến mức nào*.
-
-| Luồng | Thiết bị | Nhiệm vụ |
+| Luồng | Thiết bị | Xử lý chính |
 |---|---|---|
-| 🎥 Thị giác | Luckfox Pico (RV1106) | Pose INT8 + LSTM phát hiện té ngã |
-| 🎙️ Âm thanh | ESP32-S3 | KWS 4 lớp: từ khóa cầu cứu, ho, rên, thở dốc |
-| 🫀 ECG | ESP32-S3 + AD8232 | Nhịp tim, bất thường, tuột điện cực |
+| 🎥 Thị giác | `Luckfox_Edge_Hub` (`RV1106G3` + `SC3336`) | `YOLOv8n-Pose` INT8 (NPU) + `Fall-LSTM` (20 frame) + `posture_ctx` |
+| 🎙️ Âm thanh | `S3_Gateway` (`ESP32-S3` + `INMP441` I2S) | `VAD` + `KWS` TinyML INT8 (4 lớp, vote `2/3`, trơ `2.5 s`) |
+| 🫀 ECG | `S3_Gateway` (`ESP32-S3` + `AD8232` Lead I) | `250 Hz`, `LO±` / `SQI Gate`, `Pan-Tompkins` + `1D-CNN INT8` |
+| 🌐 Web 24/7 | `vitalguard_server` (`C++17` / `CivetWeb`) | `MQTT :1883` + `SQLite WAL` + Web Dashboard PWA (`:8000`) |
+
+Bạn có thể xem qua tài liệu đặc tả kỹ thuật của dự án này [tại đây](./Docs/VitalGuard_System_Overview.docx) để hiểu rõ về dự án.
 
 ---
 
-## 🎯 Bài toán đặt ra
-
-### 🏥 1. Thực trạng & "Khoảng trống giám sát" tại tuyến cơ sở
-Tại các trạm y tế tuyến xã, phòng bệnh nhỏ hoặc hộ gia đình chăm sóc người cao tuổi, việc theo dõi sức khỏe hiện chủ yếu dựa vào quan sát thủ công. Giữa các lượt kiểm tra của nhân viên y tế hoặc người nhà luôn tồn tại những **khoảng trống giám sát nguy hiểm**: khi người bệnh té ngã đột ngột, sặc đường thở hoặc gặp biến cố tim mạch thầm lặng, họ thường **không kịp hoặc không thể với tới nút chuông gọi cứu hộ**.
-
-### 🚧 2. Bốn rào cản của các giải pháp hiện có
-* 🌐 **Phụ thuộc hạ tầng Wi-Fi / Internet:** Nhiều buồng bệnh tuyến cơ sở không có sẵn router Wi-Fi cố định, hoặc mạng phụ thuộc vào điểm phát di động của người nhà — chỉ cần người phát rời phòng là toàn bộ hệ thống mất kết nối.
-* 👁️ **Xâm phạm quyền riêng tư & tốn băng thông:** Truyền luồng video trực tiếp ra ngoài gây e ngại lớn trong không gian sinh hoạt/điều trị, đồng thời đòi hỏi đường truyền băng thông cao.
-* 🚨 **Báo động giả ở hệ thống đơn cảm biến:** Chỉ dùng camera tĩnh dễ nhầm hành động cúi nhặt đồ, ngồi bệt với té ngã; chỉ dùng micro dễ bị kích hoạt nhầm bởi tiếng TV hoặc hội thoại bình thường.
-* 💸 **Chi phí duy trì dữ liệu di động (4G):** Đẩy dữ liệu liên tục lên Cloud qua SIM 4G gây tốn kém cước phí vận hành dài hạn.
-
-### 🛡️ 3. Giải pháp đối ứng của VitalGuard
-
-| Thách thức thực tế | Giải pháp kỹ thuật trên VitalGuard |
-|---|---|
-| 📡 Không có Wi-Fi / Internet tại điểm lắp đặt | **Zero-Router Local Mesh:** `Network_Hub` tự phát Wi-Fi nội bộ (`SoftAP`) kèm Embedded MQTT Broker (`192.168.4.1:1883`); cắm điện là chạy độc lập. |
-| 🔒 Lo ngại lộ hình ảnh bệnh nhân | **Privacy-by-Design:** Xử lý ảnh cục bộ trên NPU RV1106, tuyệt đối không lưu/gửi video thô; chỉ xuất tọa độ 17 khớp số học để Qt 6 dựng lại tư thế. |
-| 🧠 Nhiễu & báo động giả khi giám sát 24/7 | **Hợp nhất đa phương thức + Lọc 3 lớp:** Kết hợp Pose-LSTM, KWS 4 lớp và nhịp tim ECG trong cửa sổ 5 giây kèm Grace Timer hủy báo giả. |
-| 🛟 Rớt mạng cục bộ hoặc tốn data 4G | **Dual-Path Fail-Safe:** Mạng LAN gánh toàn bộ sóng ECG 60 FPS (0 KB data 4G); kênh **SIM A7680C** chỉ kích hoạt gọi thoại & SMS khi có sự cố khẩn cấp. |
-
-### ✨ Điểm nổi bật
-
-- 📡 **Zero-Router Local Mesh:** `Network_Hub` phát Wi-Fi nội bộ kèm MQTT Broker; cắm điện là chạy, không tốn dữ liệu 4G cho Dashboard.
-- 🧩 **Hợp nhất 3 luồng:** Pose-LSTM, KWS và ECG cùng tham gia luật quyết định.
-- 🔒 **Riêng tư theo thiết kế:** không lưu, không truyền video thô; chỉ xuất tọa độ 17 khớp.
-- 🛟 **Dual-Path Fail-Safe:** cảnh báo tại chỗ và trên Qt 6, kèm kênh SIM 4G (gọi thoại + SMS) độc lập mạng nội bộ.
-- 📈 **ECG mượt 60 FPS** trên Qt 6 Console nhờ cơ chế Double Buffer + Jitter Ring Buffer.
-
----
-
-## 🏗️ Kiến trúc tổng quát
+## 🏗️ Kiến trúc 2 hộp
 
 ```text
- Luckfox_Vision_Hub ──┐                        ┌── S3_Gateway ──► SIM A7680C ──► 📱 Gọi thoại + SMS
- (Pose INT8 + LSTM)   │  Wi-Fi / MQTT          │   (ECG · KWS · FSM · TFT)
-                      ▼                        ▼
-              ┌──────────────────────────────────────┐
-              │ Network_Hub: SoftAP + MQTT Broker    │
-              └───────────────────┬──────────────────┘
-                                  ▼
-                   🖥️ Qt6_Monitoring_Console (PC)
+ [Hộp 1: S3_Gateway - Đầu giường]        [Hộp 2: Luckfox_Edge_Hub - Buildroot 24/7]
+  ESP32-S3 N16R8 • Tự trị khi mất Wi-Fi   RV1106G3 + SC3336 (~256 MB RAM)
+  AD8232 • INMP441 • TFT 3 vùng • Còi    ┌─ vision_app (Pose INT8 + LSTM + hb 3 s)
+               │                         ├─ mosquitto (LAN :1883 + 127.0.0.1, ACL/LWT)
+               └─── Wi-Fi (2 SSID) ─────►└─ vitalguard_server (CivetWeb + SQLite WAL)
+                    MQTT :1883                         │
+                                              HTTP / WS :8000 (vitalguard.local)
+                                           ┌───────────┴───────────┐
+                                  /ws/viewer (1 Hz)        /ws/admin (Token)
+                                  Người nhà (mặc định)     Bác sĩ / Điều dưỡng
 ```
 
-- **🎥 Luckfox_Vision_Hub**: camera góc cao, chạy Pose trên NPU và LSTM trên CPU.
-- **🫀 S3_Gateway**: lấy mẫu ECG, chạy KWS và máy trạng thái (FSM), điều khiển còi, màn hình và SIM.
-- **📡 Network_Hub**: ESP32 phát mạng `VitalGuard_Hub` và chạy MQTT Broker nhúng.
-- **🖥️ Qt6_Monitoring_Console**: hiển thị ECG, khung xương, cảnh báo; gửi lệnh `ACK` và `PRIVACY_ON/OFF`.
+*Tùy chọn mở rộng:* `mosquitto` trên Luckfox bắc cầu **Outbound TLS `:8883`** đẩy gói tóm tắt nhẹ (`BPM`, `S0–S4`) lên Cloud khi cần xem từ xa - `ESP32-S3` không gánh `mbedTLS`.
+
+---
+
+## ⚡ Tính năng chính
+
+* **Giảm báo động giả (Late-Fusion `5 s`):** Hợp nhất 3 luồng qua `SQI Gate` (khóa nhiễu/tuột dây), `Reverse Gating` theo tư thế `posture_ctx` và **FSM `S0 → S4`** (`S3_GRACE` `10 s` Cam/ECG, `3 s` KWS, đồng thuận đa phương thức cắt thẳng **`0 s`** lên `S4_EMERGENCY`).
+* **Bảo vệ riêng tư & tự trị:** `PRIVACY_ON/OFF` tách riêng khỏi FSM (dừng camera, giữ `KWS + ECG` 24/7), mất Wi-Fi vẫn chạy AI, `TFT 3 vùng` và còi `Piezo / LED` tại giường.
+* **Web Dashboard phân quyền (100% offline + PWA):**
+  * `/ws/viewer` *(mặc định, không login)*: chỉ xem `BPM`, trạng thái `S0–S4` và thông báo trấn an.
+  * `/ws/admin` *(auth token)*: sóng ECG `250 Hz`, `BPM Trends`, `Poincaré`, khung xương `COCO-17`, `Replay 20 frame`, `ACK`, cấu hình ngưỡng và xuất `CSV/JSON`.
+* **Demo Injection MIT-BIH:** Bơm mẫu chuẩn `250 Hz` (`Normal`, `AFib`, `PVC`, `VT/VF`, `Asystole`) từ Flash sau khâu ADC để kiểm thử thực tế, bắt buộc gắn nhãn đỏ **`DỮ LIỆU GIẢ LẬP`**.
+
+*(Đặc tả chi tiết mạch, MQTT Topic, RAM ESP32-S3, SQLite WAL và kế hoạch 5 nhóm kiểm thử NCKH nằm trong thư mục [Docs/](/Docs/).)*
 
 ---
 
 ## 📂 Cấu trúc thư mục
 
 ```text
-VitalGuard_Multimodal_EdgeAI_PoseLSTM_KWS_ECG/
-├── Docs/                      # Tài liệu đặc tả (Assets/, Hardware/, Protocol/)
-├── Shared/                    # mqtt_protocol.h: khế ước dữ liệu dùng chung
-├── Luckfox_Vision_Hub/        # Khối 1: Pose INT8 (NPU) + LSTM + MQTT Client
+VitalGuard_Multimodal_EdgeAI/
+├── Assets/                     # Hero banner & sơ đồ minh họa
+├── Docs/                       # Tài liệu tổng quan kiến trúc & đặc tả kỹ thuật
+├── Shared/mqtt_protocol.h      # Khế ước dữ liệu dùng chung (topic, FSM, QoS)
 ├── ESP32_Firmware/
-│   ├── Components/kws_runtime/  # MFCC C++ + TFLite Micro
-│   ├── S3_Gateway/            # Khối 2: ECG + KWS + FSM + TFT + SIM
-│   └── Network_Hub/           # Khối 3: SoftAP + MQTT Broker
-├── KWS_Training/              # Pipeline huấn luyện và xuất INT8
-└── Qt6_Monitoring_Console/    # Ứng dụng PC (C++/QML)
+│   ├── Board_S3/               # Cấu hình phần cứng S3_Gateway
+│   ├── Components/kws_runtime/ # DSP Mel-64 + TFLite Micro INT8
+│   └── S3_Gateway/             # ECG Hybrid + KWS + FSM + TFT + Piezo/LED
+├── Luckfox_Edge_Hub/           # Buildroot 3 tiến trình (vision_app, mosquitto, vitalguard_server)
+├── Fall_Detection_Training/    # Huấn luyện & xuất Pose-LSTM (.rknn)
+├── KWS_Training/               # Huấn luyện & xuất KWS INT8
+├── Web_Dashboard/              # Giao diện Dashboard hỗ trợ theo dõi
+│   ├── Frontend/               # HTML5 / CSS3 / Vanilla JS + Canvas + PWA
+│   └── Backend/                # Hỗ trợ thu thập dữ liệu từ Node ESP32 24/7
+├── Tools/                      # Cross-compile toolchain (RV1106) & RKNN-Toolkit2
+├── LICENSE
+└── README.md
 ```
 
 ---
 
-## ⚠️ Lưu ý quan trọng
+## ⚠️ Lưu ý
 
-- **Phạm vi y tế:** VitalGuard là nguyên mẫu nghiên cứu hỗ trợ giám sát và cảnh báo sớm, **không phải thiết bị chẩn đoán** và không thay thế nhân viên y tế. Module ECG một đạo trình chưa được kiểm chuẩn lâm sàng.
-- **Quyền riêng tư:** người tham gia thử nghiệm được thông báo và đồng ý trước; hệ thống không lưu video hay âm thanh thô, chỉ giữ dữ liệu số cần thiết ở dạng ẩn danh.
-- **Bảo mật MQTT:** bản demo chạy trong mạng cục bộ; nếu mở ra ngoài cần bật xác thực và mã hóa vì topic `cmd/control` có thể tắt báo động.
-- **Hạn chế:** mô hình chưa kiểm chứng đầy đủ; gọi thoại phụ thuộc nhà mạng; Pose phụ thuộc góc camera và ánh sáng. Chi tiết trong [`Docs/Research_And_Evaluation.md`](Docs/Research_And_Evaluation.md).
-
----
-
-## 📄 Giấy phép & Đóng góp
-
-Phân phối theo giấy phép **MIT** (xem [`LICENSE`](LICENSE)). Dữ liệu, mô hình và thư viện bên thứ ba tuân theo giấy phép riêng của từng nguồn (lưu ý Qt MQTT thường theo GPL/thương mại). Góp ý và pull request đều được hoan nghênh; vui lòng mở issue trước khi gửi PR lớn.
+* **Ranh giới y khoa:** `AD8232 Lead I` chỉ hỗ trợ sàng lọc rối loạn nhịp và biến cố nhịp tim cấp, **không dùng để chẩn đoán nhồi máu cơ tim hay bệnh lý đoạn ST–T**, và không thay thế nhân viên y tế.
+* **Bảo mật & riêng tư:** Không lưu video/âm thanh thô. Triển khai thực tế bắt buộc bật `User/Pass` + `ACL` trên `mosquitto` và đổi thông tin đăng nhập mặc định.
+* **Giấy phép:** Dự án dùng **MIT** ([`LICENSE`](LICENSE)). Stack biên gồm `CivetWeb` (MIT), `SQLite` (Public Domain), `Mosquitto` (EPL-2.0/EDL-1.0), `Buildroot/Linux` (GPLv2). Lưu ý `YOLOv8n-Pose` dùng **`AGPL-3.0`** - cần kiểm tra lại nếu thương mại hóa kín mã nguồn.
 
 ---
 
 ## 👤 Tác giả
 
-| Họ tên | MSV | Vai trò | Liên hệ |
+| Họ tên | MSV | Đơn vị | Liên hệ |
 |---|---|---|---|
-| **Nguyễn Ngọc Chiến** | B23DCVT061 | Thiết kế hệ thống, firmware, huấn luyện AI, Qt 6 Console | [GitHub](https://github.com/Foxcy2611) · [Gmail](foeveralone2611@example.com) |
-
-<div align="center">
-
-⭐ Nếu thấy dự án hữu ích, hãy cho repo một star nhé!
-
-</div>
+| **Nguyễn Ngọc Chiến** | `B23DCVT061` | PTIT - Điện tử Viễn thông | [GitHub](https://github.com/Foxcy2611) · [Email](mailto:foeveralone2611@gmail.com) |
